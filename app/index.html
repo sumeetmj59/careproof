@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareProof · Westside Care Co.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1424'/%3E%3Cpath d='M16 6l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V9z' fill='%2314b8a6'/%3E%3Cpath d='M12.3 15.8l2.6 2.6 4.8-5' stroke='%230b1424' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:light;
+--ink:#0b1424;--ink2:#121d31;--ink3:#1b2840;--inkl:#2a3954;--inkt:#c5cede;--inkm:#7d8aa3;
+--bg:#f4f5f7;--pn:#fff;--sub:#f8f9fb;--ln:#e3e6eb;--ln2:#cfd4dc;--tx:#0e1726;--t2:#3b4658;--mu:#6b7587;--mu2:#9aa3b2;
+--br:#0f9488;--brd:#0b766c;--brl:#e6f6f4;
+--ok:#0e8a5f;--okb:#e8f6ef;--wa:#b4530a;--wab:#fdf3e4;--ba:#c8331f;--bab:#fcecea;--pr:#2f5bd3;--prb:#ecf1fd;--ai:#6b46c1;--aib:#f3effc;
+--r:8px;--sh:0 1px 2px rgba(14,23,38,.05)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13.5px/1.5 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","tnum"}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--br);outline-offset:2px}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:.93em}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);height:100vh}
+/* sidebar */
+.sb{background:var(--ink);color:var(--inkt);display:flex;flex-direction:column;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:9px;padding:18px 18px 14px;color:#fff;font-weight:650;font-size:15.5px;letter-spacing:-.01em}
+.org{margin:0 12px 10px;background:var(--ink2);border:1px solid var(--ink3);border-radius:var(--r);padding:8px 10px;display:flex;align-items:center;gap:9px;width:calc(100% - 24px);text-align:left}
+.org:hover{border-color:var(--inkl)}
+.org b{display:block;color:#fff;font-weight:600;font-size:13px}.org span{font-size:11.5px;color:var(--inkm)}
+.org .ch{margin-left:auto;color:var(--inkm)}
+.grp{font-size:11px;font-weight:600;color:var(--inkm);letter-spacing:.06em;text-transform:uppercase;padding:14px 20px 6px}
+.ni{display:flex;align-items:center;gap:10px;margin:1px 10px;padding:7px 10px;border-radius:6px;color:var(--inkt);font-weight:500;width:calc(100% - 20px);text-align:left;font-size:13.5px}
+.ni svg{opacity:.75;flex:none}.ni:hover{background:var(--ink2);color:#fff}
+.ni.on{background:var(--ink3);color:#fff}.ni.on svg{opacity:1;color:#5eead4}
+.ni .ct{margin-left:auto;font:500 11.5px "Geist Mono",monospace;color:var(--inkm)}
+.ni .ct.r{color:#fff;background:#c8331f;border-radius:5px;padding:0 6px;font-weight:600}
+.sbf{margin-top:auto;padding:12px;border-top:1px solid var(--ink3)}
+.env{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--inkt);padding:6px 8px;margin-bottom:8px}
+.env i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+.me{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px}
+.me b{display:block;color:#fff;font-weight:600;font-size:13px}.me span{font-size:11.5px;color:var(--inkm)}
+/* top */
+.main{display:flex;flex-direction:column;min-height:0}
+.top{height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 20px;background:var(--pn);border-bottom:1px solid var(--ln)}
+.crumb{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mu);white-space:nowrap}.crumb b{color:var(--tx);font-weight:600}
+.srch{position:relative;margin-left:18px;width:320px}
+.srch input{width:100%;border:1px solid var(--ln);border-radius:var(--r);padding:7px 44px 7px 32px;background:var(--sub);outline:none;font-size:13px}
+.srch input:focus{border-color:var(--br);background:#fff;box-shadow:0 0 0 3px rgba(15,148,136,.12)}
+.srch svg{position:absolute;left:10px;top:9px;color:var(--mu2)}
+.kbd{position:absolute;right:8px;top:6px;font:500 11px "Geist Mono",monospace;color:var(--mu);border:1px solid var(--ln);border-radius:5px;padding:1px 5px;background:#fff}
+.dd{position:absolute;top:40px;left:0;right:0;background:#fff;border:1px solid var(--ln);border-radius:10px;box-shadow:0 14px 34px rgba(14,23,38,.14);z-index:1200;overflow:hidden;display:none}
+.dd.on{display:block}.dd button{display:flex;gap:10px;align-items:center;width:100%;padding:8px 12px;text-align:left}.dd button:hover,.dd button.hl{background:var(--sub)}
+.sp{flex:1}
+.stat{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--t2);white-space:nowrap}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--ok);position:relative}
+.pulse::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--ok);animation:pu 1.8s infinite}
+@keyframes pu{from{opacity:.8;transform:scale(.5)}to{opacity:0;transform:scale(1.4)}}
+.vr{width:1px;height:22px;background:var(--ln)}
+.clk{display:flex;align-items:center;gap:2px;border:1px solid var(--ln);border-radius:var(--r);padding:2px 2px 2px 9px}
+.clk span{font-size:11.5px;color:var(--mu);margin-right:4px}.clk b{font:600 13px "Geist Mono",monospace;min-width:5ch;text-align:right;margin-right:4px}
+.clk button{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--mu)}.clk button:hover{background:var(--sub);color:var(--tx)}
+.ib{width:34px;height:34px;border-radius:var(--r);display:grid;place-items:center;position:relative;color:var(--t2)}
+.ib:hover{background:var(--sub)}
+.ib .n{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--ba);border:2px solid #fff}
+.ntf{position:absolute;top:42px;right:0;width:370px;background:#fff;border:1px solid var(--ln);border-radius:10px;box-shadow:0 14px 34px rgba(14,23,38,.16);z-index:1200;display:none}
+.ntf.on{display:block}.ntf .h{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--ln);font-weight:600}
+.ntf .it{display:grid;grid-template-columns:3px 1fr auto;gap:11px;padding:10px 14px;border-bottom:1px solid var(--ln);cursor:pointer}.ntf .it:hover{background:var(--sub)}
+.ntf .it .bar{border-radius:2px}.ntf .it span{display:block;font-size:12.5px;color:var(--mu)}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:600;flex:none;position:relative}
+.av.lg{width:36px;height:36px;font-size:12.5px}
+.av .st{position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;border:2px solid #fff}
+/* content */
+.content{flex:1;overflow-y:auto}
+.pg{display:none;padding:22px 24px 32px}.pg.on{display:block}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.ph h1{margin:0;font-size:20px;font-weight:650;letter-spacing:-.02em}
+.ph .meta{color:var(--mu);font-size:13px;margin-top:2px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:10px;box-shadow:var(--sh)}
+.chd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ln)}
+.chd h3{margin:0;font-size:13.5px;font-weight:600}.chd .x{font-size:12.5px;color:var(--mu)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ln2);border-radius:7px;padding:6px 12px;font-weight:550;font-size:13px;background:#fff;color:var(--t2);white-space:nowrap;box-shadow:var(--sh)}
+.btn:hover{background:var(--sub);border-color:var(--mu2)}
+.btn.p{background:var(--br);border-color:var(--brd);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 1px 2px rgba(11,118,108,.3)}.btn.p:hover{background:var(--brd)}
+.btn.g{background:var(--ok);border-color:#0b704d;color:#fff}.btn.g:hover{background:#0b704d}
+.btn.d{color:var(--ba);border-color:#efc2bb}.btn.d:hover{background:var(--bab)}
+.btn.q{border-color:transparent;box-shadow:none;background:none;color:var(--t2)}.btn.q:hover{background:var(--sub)}
+.lnk{color:var(--brd);font-weight:550;font-size:13px}.lnk:hover{text-decoration:underline}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:550;white-space:nowrap;padding:1px 7px;border-radius:5px}
+.t-ok{background:var(--okb);color:var(--ok)}.t-wa{background:var(--wab);color:var(--wa)}.t-ba{background:var(--bab);color:var(--ba)}.t-pr{background:var(--prb);color:var(--pr)}.t-id{background:#eef0f3;color:#5b6575}.t-ai{background:var(--aib);color:var(--ai)}
+.sd{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:550;white-space:nowrap}
+.sd::before{content:"";width:7px;height:7px;border-radius:2px;background:currentColor}
+.c-ok{color:var(--ok)}.c-wa{color:var(--wa)}.c-ba{color:var(--ba)}.c-pr{color:var(--pr)}.c-id{color:var(--mu)}
+/* overview */
+.ov1{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.lead{display:flex;flex-direction:column}
+.leadtop{display:flex;gap:28px;padding:20px 20px 16px;align-items:flex-end;border-bottom:1px solid var(--ln)}
+.big{font-size:44px;font-weight:650;letter-spacing:-.035em;line-height:1}
+.big+div{color:var(--mu);font-size:13px;margin-top:6px}
+.leadtop .grow{flex:1}
+.crow{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--ln);cursor:pointer;width:100%;text-align:left}
+.crow:last-child{border:0}.crow:hover{background:var(--sub)}
+.nm{font-weight:600}.nm span{font-weight:400;color:var(--mu)}
+.why{font-size:12.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.money{font:500 13px "Geist Mono",monospace;color:var(--t2)}
+.mini{position:relative;min-height:330px;flex:1;border-radius:0 0 10px 10px;overflow:hidden}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
+.st4{padding:14px 18px;border-right:1px solid var(--ln)}.st4:last-child{border:0}
+.st4 .l{font-size:12.5px;color:var(--mu)}.st4 .v{font-size:22px;font-weight:650;letter-spacing:-.02em;margin-top:2px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.st4 .d{font-size:12px;color:var(--mu);margin-top:1px}
+.ov3{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.fi{display:grid;grid-template-columns:48px 3px minmax(0,1fr);gap:11px;padding:9px 16px;border-bottom:1px solid var(--ln);font-size:13px;cursor:pointer;align-items:start}
+.fi:last-child{border:0}.fi:hover{background:var(--sub)}
+.fi .t{font:12px "Geist Mono",monospace;color:var(--mu2);padding-top:1px}.fi .b{align-self:stretch;border-radius:2px}
+.src{font:11.5px "Geist Mono",monospace;color:var(--mu)}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--ln)}
+.pipe div{padding:12px 14px;border-right:1px solid var(--ln);position:relative}.pipe div:last-child{border:0}
+.pipe b{display:block;font-size:12.5px;font-weight:600}.pipe span{font-size:12px;color:var(--mu)}
+.pipe em{font-style:normal;font:600 11px "Geist Mono",monospace;color:var(--br);display:block;margin-bottom:3px}
+.api{display:grid;grid-template-columns:minmax(0,1fr) 70px 60px;gap:10px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--ln);font-size:13px}.api:last-child{border:0}
+.api .mono{color:var(--mu);text-align:right}
+/* live */
+.live{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:calc(100vh - 56px)}
+.mapw{position:relative;min-height:0}
+#lvMap{position:absolute;inset:0}
+.ovl{position:absolute;z-index:500;pointer-events:none}.ovl>*{pointer-events:auto}
+.kstrip{left:14px;top:14px;display:flex;background:#fff;border:1px solid var(--ln);border-radius:9px;box-shadow:0 4px 14px rgba(14,23,38,.08);overflow:hidden}
+.kstrip div{padding:7px 14px;border-right:1px solid var(--ln);font-size:12px;color:var(--mu)}.kstrip div:last-child{border:0}
+.kstrip b{display:block;font-size:17px;color:var(--tx);font-weight:650;letter-spacing:-.01em}
+.legend{left:14px;bottom:24px;display:flex;gap:14px;background:#fff;border:1px solid var(--ln);border-radius:8px;padding:6px 11px;font-size:12px;color:var(--t2);box-shadow:0 4px 14px rgba(14,23,38,.08)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:9px;height:9px;border-radius:50%}
+.side{background:#fff;border-left:1px solid var(--ln);display:flex;flex-direction:column;min-height:0}
+.sideh{padding:12px 14px;border-bottom:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.seg{display:inline-flex;background:#eef0f3;border-radius:7px;padding:2px}
+.seg button{padding:4px 10px;border-radius:5px;font-size:12.5px;font-weight:550;color:var(--mu)}.seg button.on{background:#fff;color:var(--tx);box-shadow:0 1px 2px rgba(14,23,38,.12)}
+.rows{overflow-y:auto;flex:1}
+.wr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:11px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--ln);width:100%;text-align:left}
+.wr:hover{background:var(--sub)}.wr.sel{background:var(--brl);box-shadow:inset 3px 0 0 var(--br)}
+.wr .sub{font-size:12px;color:var(--mu);display:flex;gap:6px;align-items:center;margin-top:1px;white-space:nowrap;overflow:hidden}
+.sig{display:inline-flex;gap:2px}.sig i{width:6px;height:12px;border-radius:2px}
+/* map markers */
+.mk{width:14px;height:14px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.mk.big{width:28px;height:28px;display:grid;place-items:center;color:#fff;font:700 10.5px Geist,sans-serif;border-width:2.5px}
+.mk.alarm{animation:al 1.6s infinite}
+@keyframes al{0%{box-shadow:0 0 0 0 rgba(200,51,31,.5),0 1px 4px rgba(0,0,0,.35)}70%{box-shadow:0 0 0 14px rgba(200,51,31,0),0 1px 4px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 0 rgba(200,51,31,0),0 1px 4px rgba(0,0,0,.35)}}
+.mk.ping{animation:pg .9s ease-out}
+@keyframes pg{0%{box-shadow:0 0 0 0 rgba(14,138,95,.55),0 1px 4px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 16px rgba(14,138,95,0),0 1px 4px rgba(0,0,0,.35)}}
+.hub{width:12px;height:12px;border-radius:3px;background:#fff;border:2px solid #475467}
+.mlab{background:#0e1726;color:#fff;font:600 11.5px Geist,sans-serif;padding:2px 7px;border-radius:5px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.gps{width:22px;height:22px;border-radius:50%;border:2px dashed var(--wa);background:rgba(180,83,10,.08)}
+.leaflet-container{font-family:Geist,system-ui,sans-serif;background:#eef0f2}
+.leaflet-div-icon{background:none;border:0}
+.leaflet-control-attribution{font-size:10px}
+/* inbox split */
+.split{display:grid;grid-template-columns:380px minmax(0,1fr);height:calc(100vh - 56px)}
+.ilist{background:#fff;border-right:1px solid var(--ln);display:flex;flex-direction:column;min-height:0}
+.ilist .rows .ir{display:grid;grid-template-columns:3px 30px minmax(0,1fr) auto;gap:11px;padding:12px 14px 12px 0;border-bottom:1px solid var(--ln);width:100%;text-align:left;align-items:center}
+.ir .bar{align-self:stretch;border-radius:0 2px 2px 0}
+.ir:hover{background:var(--sub)}.ir.sel{background:var(--brl)}
+.idet{overflow-y:auto;padding:22px 28px}
+.idet .wrap{max-width:760px}
+/* detail (shared) */
+.dhd{display:flex;align-items:center;gap:12px}
+.dhd h2{margin:0;font-size:18px;font-weight:650;letter-spacing:-.015em}.dhd .s{font-size:12.5px;color:var(--mu)}
+.verdict{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--ln);border-left:3px solid;border-radius:0 8px 8px 0;padding:12px 14px;margin:16px 0}
+.verdict b{display:block;font-size:14px}.verdict span{font-size:13px;color:var(--t2)}
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--ln);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.sgrid div{padding:10px 12px;border-right:1px solid var(--ln)}.sgrid div:last-child{border:0}
+.sgrid .k{font-size:11.5px;color:var(--mu)}.sgrid .v{font-weight:600;font-size:13px;margin-top:2px}
+.agent{display:grid;grid-template-columns:22px 1fr;gap:10px;background:var(--aib);border:1px solid #e2d9f7;border-radius:9px;padding:11px 13px;font-size:13px;margin-bottom:14px}
+.agent .ic{width:22px;height:22px;border-radius:6px;background:var(--ai);color:#fff;display:grid;place-items:center}
+.agent b{display:block;font-size:12px;color:var(--ai);margin-bottom:1px}
+.acts{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.done{display:flex;gap:9px;align-items:center;border:1px solid var(--ln);background:var(--sub);border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:18px}
+h4{margin:0 0 8px;font-size:11.5px;color:var(--mu);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:13px;margin-bottom:18px}.kv span{color:var(--mu)}
+.tl{position:relative;margin-bottom:18px}
+.tl .ev{display:grid;grid-template-columns:46px 14px minmax(0,1fr);gap:8px;font-size:13px;padding-bottom:11px;position:relative}
+.tl .ev::before{content:"";position:absolute;left:59px;top:14px;bottom:-2px;width:1px;background:var(--ln)}
+.tl .ev:last-child::before{display:none}
+.tl .t{font:12px "Geist Mono",monospace;color:var(--mu2);padding-top:1px}
+.tl .d{width:9px;height:9px;border-radius:50%;margin-top:5px;margin-left:1px;border:2px solid #fff;box-shadow:0 0 0 1px currentColor;background:currentColor}
+.simr{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.simr button{border:1px dashed var(--ln2);border-radius:6px;padding:4px 10px;font-size:12.5px;color:var(--t2)}.simr button:hover{background:var(--sub);border-color:var(--mu2)}
+details{border:1px solid var(--ln);border-radius:8px;padding:9px 12px}summary{cursor:pointer;font-size:12.5px;font-weight:550;color:var(--t2)}
+pre{margin:8px 0 0;font:12px/1.55 "Geist Mono",monospace;color:#2b3546;white-space:pre-wrap;overflow-wrap:anywhere}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(11,20,36,.32);z-index:1300;display:none}.scrim.on{display:block}
+.drw{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:#fff;z-index:1301;transform:translateX(100%);transition:transform .2s ease;display:flex;flex-direction:column;box-shadow:-18px 0 40px rgba(11,20,36,.16)}
+.drw.on{transform:none}
+.drw .dtop{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--ln);font-size:12.5px;color:var(--mu)}
+.drw .dbody{overflow-y:auto;padding:18px 22px}
+/* tables */
+.tools{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.tools input{border:1px solid var(--ln);border-radius:7px;padding:6px 10px;width:230px;outline:none;font-size:13px}.tools input:focus{border-color:var(--br)}
+.tools select{border:1px solid var(--ln);border-radius:7px;padding:6px 8px;background:#fff;font-size:13px}
+.tools .c{margin-left:auto;font-size:12.5px;color:var(--mu)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11.5px;color:var(--mu);font-weight:550;text-align:left;padding:8px 14px;border-bottom:1px solid var(--ln);white-space:nowrap;background:var(--sub);position:sticky;top:0}
+td{padding:9px 14px;border-bottom:1px solid var(--ln);vertical-align:middle;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover td{background:#fafbfc}tbody tr:last-child td{border:0}
+.r{text-align:right}
+.who{display:flex;align-items:center;gap:9px}
+.meter{display:flex;align-items:center;gap:8px}.meter .bar{width:90px;height:5px;border-radius:3px;background:#eceef2;overflow:hidden}.meter .bar i{display:block;height:100%}
+.empty{padding:34px 20px;text-align:center;color:var(--mu)}.empty b{display:block;color:var(--tx);font-size:14px;margin-bottom:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.ico{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:12.5px;flex:none}
+.set{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 18px;border-bottom:1px solid var(--ln)}.set:last-child{border:0}
+.set b{display:block;font-weight:600}.set span{font-size:12.5px;color:var(--mu)}
+.sw{width:36px;height:20px;border-radius:999px;background:var(--ln2);position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.sw.on{background:var(--br)}.sw.on::after{left:18px}
+.kmmap{height:280px;border:1px solid var(--ln);border-radius:9px;overflow:hidden;margin:14px 0;position:relative}
+.toast{position:fixed;right:18px;bottom:18px;z-index:1400;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100vw - 36px))}
+.tt{background:var(--ink);color:#fff;border-radius:9px;padding:10px 12px 10px 14px;box-shadow:0 12px 30px rgba(11,20,36,.3);cursor:pointer;animation:tin .22s ease;display:grid;grid-template-columns:3px 1fr;gap:11px}
+.tt .bar{border-radius:2px}.tt b{display:block;font-size:13px;font-weight:600}.tt span{font-size:12.5px;color:#b9c3d4}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}}
+.menu{display:none}
+.spark{display:block}
+@media(max-width:1280px){.srch{width:240px}.stat.hide{display:none}}
+@media(max-width:1100px){.ov1,.ov3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.st4:nth-child(2){border-right:0}.st4:nth-child(-n+2){border-bottom:1px solid var(--ln)}.live{grid-template-columns:1fr;grid-template-rows:56vh auto;height:auto}.side{border-left:0;border-top:1px solid var(--ln)}.split{grid-template-columns:1fr;height:auto}.idet{border-top:1px solid var(--ln)}.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sgrid div:nth-child(2){border-right:0}.sgrid div:nth-child(-n+2){border-bottom:1px solid var(--ln)}.clk span{display:none}}
+@media(max-width:860px){.app{grid-template-columns:1fr}.sb{position:fixed;left:0;top:0;bottom:0;width:250px;z-index:1250;transform:translateX(-100%);transition:transform .2s}.sb.on{transform:none}.menu{display:grid}.srch,.vr,.stat{display:none}.pg{padding:16px}.top{padding:0 12px}.leadtop{flex-wrap:wrap;gap:16px}.crow{grid-template-columns:30px minmax(0,1fr) auto}.crow .money{display:none}.kstrip div{padding:5px 9px}.legend{display:none}.kv{grid-template-columns:120px 1fr}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>.clk{display:none!important}</style>
+</head>
+<body>
+<div class="app">
+<aside class="sb" id="sb">
+ <div class="brand"><svg width="24" height="24" viewBox="0 0 32 32"><path d="M16 3l11 4v8.5c0 7-4.7 12-11 13.5C9.7 27.5 5 22.5 5 15.5V7z" fill="#14b8a6"/><path d="M11.2 16.2l3.3 3.3 6.4-6.6" stroke="#0b1424" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>CareProof</div>
+ <button class="org" title="Switch organisation"><span class="av" style="background:#1f3a5f;color:#9cc3ff;width:26px;height:26px;border-radius:6px">W</span><div><b>Westside Care Co.</b><span>NDIS provider · VIC</span></div><svg class="ch" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l4-4 4 4M16 15l-4 4-4-4"/></svg></button>
+ <div class="grp">Operations</div>
+ <button class="ni on" data-p="overview"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>
+ <button class="ni" data-p="live"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Live map</button>
+ <button class="ni" data-p="inbox"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg>Review<span class="ct r" id="nInbox">0</span></button>
+ <div class="grp">Records</div>
+ <button class="ni" data-p="shifts"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Shifts<span class="ct">13</span></button>
+ <button class="ni" data-p="workers"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>Workers<span class="ct">13</span></button>
+ <button class="ni" data-p="clients"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M12 4v2M12 18v2"/></svg>Clients and hubs</button>
+ <button class="ni" data-p="km"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/></svg>Travel</button>
+ <button class="ni" data-p="packs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14l2 2 4-4"/></svg>Evidence packs<span class="ct" id="nPacks">2</span></button>
+ <div class="grp">Admin</div>
+ <button class="ni" data-p="int"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg>Integrations</button>
+ <button class="ni" data-p="settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Verification rules</button>
+ <div class="sbf"><div class="env"><i></i>Telstra sandbox · connected</div><div class="me"><span class="av" style="background:#2b3d5c;color:#d7e3f7">SJ</span><div><b>Sumeet J</b><span>Care coordinator</span></div></div></div>
+</aside>
+<div class="main">
+ <header class="top">
+  <button class="ib menu" id="menu" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="crumb"><span>Westside Care Co.</span><span style="color:var(--mu2)">/</span><b id="pgTitle">Home</b></div>
+  <div class="srch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Search workers, clients, suburbs" autocomplete="off" aria-label="Search"><span class="kbd">⌘K</span><div class="dd" id="qdd"></div></div>
+  <div class="sp"></div>
+  <span class="stat hide"><span class="pulse"></span>Telstra network live</span><span class="vr"></span>
+  <div class="clk" title="Demo clock"><span>Demo</span><b id="clk">9:55</b><button id="pp" aria-label="Pause">❚❚</button><button id="rs" aria-label="Restart" title="Restart demo">↺</button></div>
+  <div style="position:relative"><button class="ib" id="bell" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="n" id="nBell" style="display:none"></span></button><div class="ntf" id="ntf"></div></div>
+ </header>
+ <main class="content" id="content">
+
+ <section class="pg on" id="p-overview">
+  <div class="ph"><div><h1 id="greet">Good morning, Sumeet</h1><div class="meta" id="greetSub"></div></div><div style="display:flex;gap:8px"><button class="btn" data-go="live">Open live map</button><button class="btn p" data-go="inbox" id="ovCta">Review claims</button></div></div>
+  <div class="ov1">
+   <div class="card lead"><div class="leadtop"><div><div class="big" id="ovN">0</div><div>claims need your decision</div></div><div><div class="big" id="ovM" style="font-size:30px">$0</div><div>held from payment</div></div><div class="grow"></div></div><div id="ovAttn"></div></div>
+   <div class="card" style="display:flex;flex-direction:column"><div class="chd"><h3>On shift now</h3><button class="lnk" data-go="live">Live map →</button></div><div class="mini" id="ovMap"></div></div>
+  </div>
+  <div class="card stats" id="ovStats"></div>
+  <div class="ov3">
+   <div class="card"><div class="chd"><h3>Activity</h3><span class="x mono" id="ovCalls"></span></div><div id="ovFeed"></div></div>
+   <div class="card"><div class="chd"><h3>How a shift is verified</h3></div>
+    <div class="pipe"><div><em>01</em><b>Shift starts</b><span>ShiftCare webhook</span></div><div><em>02</em><b>Network check</b><span>eSIM within 1 km</span></div><div><em>03</em><b>Home hub</b><span>Phone inside, ~10 m</span></div><div><em>04</em><b>Decision</b><span>Paid or held</span></div></div>
+    <div class="chd" style="border-top:0"><h3>Telstra APIs</h3><span class="x">p50 latency</span></div><div id="ovApis"></div></div>
+  </div>
+ </section>
+
+ <section class="pg" id="p-live" style="padding:0">
+  <div class="live">
+   <div class="mapw"><div id="lvMap"></div>
+    <div class="ovl kstrip" id="lvK"></div>
+    <div class="ovl legend"><span><i style="background:var(--ok)"></i>Verified</span><span><i style="background:var(--pr)"></i>Outage, protected</span><span><i style="background:var(--wa)"></i>Review</span><span><i style="background:var(--ba)"></i>Hold</span><span><span class="hub" style="width:10px;height:10px"></span>Home hub</span></div>
+   </div>
+   <aside class="side"><div class="sideh"><div class="seg" id="lvSeg"><button class="on" data-f="all">All <span id="nAll"></span></button><button data-f="act">Needs action <span id="nAct"></span></button></div><span class="x mono" style="font-size:12px;color:var(--mu)" id="lvCnt"></span></div><div class="rows" id="lvList"></div></aside>
+  </div>
+ </section>
+
+ <section class="pg" id="p-inbox" style="padding:0">
+  <div class="split">
+   <div class="ilist"><div class="sideh"><div class="seg" id="ibSeg"><button class="on" data-f="open">Open <span id="ibOpenN"></span></button><button data-f="done">Resolved <span id="ibDoneN"></span></button></div><span class="money" id="ibMoney"></span></div><div class="rows" id="ibList"></div></div>
+   <div class="idet" id="ibDet"></div>
+  </div>
+ </section>
+
+ <section class="pg" id="p-shifts">
+  <div class="ph"><div><h1>Shifts</h1><div class="meta">Monday 30 November · from ShiftCare</div></div><button class="btn" id="expShifts"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Export CSV</button></div>
+  <div class="card"><div class="tools"><input id="shQ" placeholder="Filter by worker or client"><select id="shF"><option value="all">All statuses</option><option value="ok">Verified</option><option value="wa">Review</option><option value="ba">Hold</option><option value="pr">Protected</option><option value="id">Not started</option></select><span class="c" id="shN"></span></div>
+  <div class="tw"><table><thead><tr><th>Worker</th><th>Client</th><th>Suburb</th><th>Rostered</th><th class="r">Checks</th><th>Network · Hub · SIM</th><th class="r">Claim</th><th>Status</th></tr></thead><tbody id="shRows"></tbody></table></div></div>
+ </section>
+
+ <section class="pg" id="p-workers">
+  <div class="ph"><div><h1>Workers</h1><div class="meta">13 workers on Telstra work eSIMs · checks run on paid shifts only</div></div></div>
+  <div class="card"><div class="tools"><input id="wkQ" placeholder="Filter workers"><span class="c" id="wkN"></span></div>
+  <div class="tw"><table><thead><tr><th>Worker</th><th>Work eSIM</th><th>Consent</th><th class="r">Shifts this week</th><th>Verified rate</th><th>Today</th></tr></thead><tbody id="wkRows"></tbody></table></div></div>
+ </section>
+
+ <section class="pg" id="p-clients">
+  <div class="ph"><div><h1>Clients and hubs</h1><div class="meta">498 homes with a Telstra-connected hub</div></div></div>
+  <div class="card stats" id="hubStats"></div>
+  <div class="card"><div class="tools"><input id="clQ" placeholder="Filter clients or suburbs"><span class="c" id="clN"></span></div>
+  <div class="tw"><table><thead><tr><th>Client</th><th>Suburb</th><th>Hub</th><th>Hub status</th><th>Worker’s phone</th><th>Worker today</th></tr></thead><tbody id="clRows"></tbody></table></div></div>
+ </section>
+
+ <section class="pg" id="p-km">
+  <div class="ph"><div><h1>Travel</h1><div class="meta">Week of 24 November · claimed kilometres against what the network saw</div></div></div>
+  <div class="card stats" id="kmStats"></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Worker</th><th class="r">Trips</th><th class="r">Claimed</th><th class="r">Network saw</th><th>Match</th><th class="r">Held</th><th>Status</th></tr></thead><tbody id="kmRows"></tbody></table></div></div>
+ </section>
+
+ <section class="pg" id="p-packs">
+  <div class="ph"><div><h1>Evidence packs</h1><div class="meta">One pack per held claim, ready for the NDIA Integrity Portal</div></div></div>
+  <div class="card"><div class="tw"><table><thead><tr><th>Pack</th><th>Worker</th><th>Client</th><th>Reason</th><th class="r">Signals</th><th>Created</th><th>Status</th></tr></thead><tbody id="pkRows"></tbody></table></div></div>
+ </section>
+
+ <section class="pg" id="p-int">
+  <div class="ph"><div><h1>Integrations</h1><div class="meta">Where signals come from and where decisions go</div></div></div>
+  <div class="cards" id="intCards"></div>
+ </section>
+
+ <section class="pg" id="p-settings">
+  <div class="ph"><div><h1>Verification rules</h1><div class="meta">Applies to every shift at Westside Care Co.</div></div></div>
+  <div class="card" style="max-width:760px"><div id="setList"></div></div>
+ </section>
+ </main>
+</div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drw" id="drw" aria-label="Details"><div class="dtop"><span id="dCrumb"></span><button class="ib" id="dx" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dbody" id="dBody"></div></aside>
+<div class="toast" id="toasts"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HASL=typeof L!=='undefined';
+const dist=(a,b)=>{const r=Math.PI/180,dA=(b[1]-a[1])*r,dO=(b[0]-a[0])*r,h=Math.sin(dA/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dO/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const hm=t=>{const m=595+Math.round(t),h=Math.floor(m/60);return`${h>12?h-12:h}:${String(m%60).padStart(2,'0')}`};
+const HEX={ok:'#0e8a5f',wa:'#b4530a',ba:'#c8331f',pr:'#2f5bd3',id:'#9aa3b2',ai:'#6b46c1'};
+const LBL={ok:'Verified',wa:'Review',ba:'Hold',pr:'Protected',id:'Not started'};
+const ini=n=>n.split(' ').map(x=>x[0]).join('');
+const PAL=[['#e0ecff','#2849a8'],['#e3f5ee','#11714f'],['#fdeedd','#9a4a0b'],['#f1e9fb','#5b3aa6'],['#e1f3f5','#0d6d74'],['#fbe8ee','#a03158'],['#eceff3','#3f4a5c']];
+const avc=n=>PAL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length];
+const av=(w,lg)=>{const [b,f]=avc(w.n);return`<span class="av${lg?' lg':''}" style="background:${b};color:${f}">${ini(w.n)}${w.started?`<i class="st" style="background:${HEX[w.dec=='ok'?'ok':w.st]}"></i>`:''}</span>`};
+
+const PLAZA=[144.8365,-37.7815],SAMHOME=[144.845,-37.833];
+const W=[
+{id:'priya',n:'Priya Nair',c:'Margaret Wells',sub:'Footscray',ll:[144.8995,-37.8005],sh:'9:00–11:00',num:'+61 412 345 678',checks:[3,31,58],con:'3 Nov',wk:5,rate:100},
+{id:'jake',n:'Jake Turner',c:'Ali Hassan',sub:'Braybrook',ll:[144.857,-37.787],sh:'9:30–11:30',num:'+61 400 002 001',checks:[],con:'3 Nov',wk:4,rate:82},
+{id:'sam',n:'Sam Kelly',c:'Joan Bradley',sub:'Yarraville',ll:[144.889,-37.815],sh:'10:25–12:25',num:'+61 400 002 011',checks:[],start:30,con:'10 Nov',wk:4,rate:71},
+{id:'lina',n:'Lina Morales',c:'Rosa Conti',sub:'Seddon',ll:[144.8935,-37.8065],sh:'9:00–11:00',num:'+61 412 345 681',checks:[],con:'3 Nov',wk:5,rate:100},
+{id:'tom',n:'Tom Reid',c:'Peter Sandoval',sub:'Kensington',ll:[144.927,-37.7935],sh:'9:00–11:00',num:'+61 412 345 679',checks:[8,36],con:'17 Nov',wk:5,rate:96},
+{id:'mia',n:'Mia Duong',c:'Grace Liu',sub:'Maribyrnong',ll:[144.8905,-37.7745],sh:'9:30–11:30',num:'+61 400 002 002',checks:[],con:'3 Nov',wk:4,rate:98},
+{id:'ahmed',n:'Ahmed Saleh',c:'Bill Thompson',sub:'Docklands',ll:[144.944,-37.8165],sh:'9:00–12:00',num:'+61 412 345 682',checks:[6,40],con:'24 Nov',wk:5,rate:100},
+{id:'chloe',n:'Chloe Baker',c:'Nina Petrovic',sub:'Sunshine',ll:[144.8305,-37.7905],sh:'8:30–10:30',num:'+61 412 345 683',checks:[12,35],con:'3 Nov',wk:5,rate:100},
+{id:'ravi',n:'Ravi Patel',c:'Doris Keane',sub:'Altona North',ll:[144.84,-37.8275],sh:'9:00–11:00',num:'+61 412 345 684',checks:[17,49],con:'10 Nov',wk:5,rate:99},
+{id:'ella',n:'Ella Wright',c:'Frank Moreau',sub:'Melbourne',ll:[144.9615,-37.8115],sh:'9:30–11:30',num:'+61 412 345 685',checks:[10,44],con:'17 Nov',wk:5,rate:100},
+{id:'ben',n:'Ben Okafor',c:'June Fraser',sub:'Spotswood',ll:[144.884,-37.8295],sh:'9:00–11:00',num:'+61 412 345 686',checks:[21,52],con:'3 Nov',wk:5,rate:100},
+{id:'noah',n:'Noah Lee',c:'Edith Clarke',sub:'Yarraville',ll:[144.8795,-37.8185],sh:'9:30–11:30',num:'+61 412 345 688',checks:[],con:'24 Nov',wk:4,rate:88},
+{id:'zoe',n:'Zoe Hart',c:'Harold Vance',sub:'Kensington',ll:[144.918,-37.788],sh:'10:00–12:00',num:'+61 412 345 687',checks:[14,47],con:'3 Nov',wk:4,rate:100}];
+W.forEach((w,i)=>{w.hubId='HUB-'+(2041+i*7);w.first=w.n.split(' ')[0]});
+const SHIFT$=140;const SET={freq:'3',hold:true,outage:true,family:true,daily:false};
+
+const EVENTS=[
+{t:3,w:'lina',f:w=>{set(w,'pr','Telstra outage in 3011. Missed checks won’t count against Lina.','Telstra reports a fault in Footscray 3011, so a missed check isn’t the worker’s fault. Nothing for you to do.');w.net='outage';w.hub='off';ev(w,'Telstra fault reported in 3011 until 2:29 pm','Network Availability','pr');toast(w,'Outage near Rosa Conti','Lina Morales protected automatically','pr')}},
+{t:7,w:'jake',f:w=>{w.moving=1}},
+{t:8,w:'jake',f:w=>{w.hub='no';set(w,'wa','Phone left the house at 10:02.','The home hub lost Jake’s phone at 10:02. Checking with the network before acting.');ev(w,'Hub no longer sees Jake’s phone','Home hub','wa')}},
+{t:14,w:'mia',f:w=>{w.sim='swap';set(w,'wa','SIM moved to a new handset 2 h before the shift.','The SIM was swapped this morning, so the phone may not be with Mia. Grace’s family has been asked to confirm the visit.');ev(w,'SIM swapped 2 h before shift','SIM Swap','wa');toast(w,'SIM swap · Mia Duong','Family asked to confirm the visit','wa')}},
+{t:19,w:'jake',f:w=>{w.fix=[144.845,-37.7865];w.net='out';set(w,'wa','One failed check. Re-checking at '+hm(24)+'.','The network places the phone 1.1 km away, heading west. One more check before holding.');ev(w,'Phone 1.1 km from client’s home','Location Verification · FALSE','wa')}},
+{t:24,w:'jake',f:w=>{w.fix=PLAZA;w.moving=0;set(w,'ba','Left at 10:02. Phone now at Sunshine Plaza.','Two failed network checks, and the hub lost the phone at 10:02. Jake left early. The claim is held until you decide.');ev(w,'Second check: phone at Sunshine Plaza, 2.2 km away','Location Verification · FALSE','ba');ev(w,'Claim held, coordinator alerted','CareProof agent','ai');toast(w,'Jake Turner left his client','Left 10:02 · claim held','ba')}},
+{t:30,w:'sam',f:w=>{w.started=1;w.fix=SAMHOME;w.phone=w.ll;w.hub='no';w.net='out';set(w,'ba','App says Yarraville. Network says Altona North.','The shift app reports Joan’s address, but the network puts the SIM 2.6 km away and the hub has never seen the phone. Most likely a fake GPS app.');ev(w,'Clock-in from app at client’s address','Shift app GPS','id');ev(w,'Hub has never seen Sam’s phone','Home hub','ba');ev(w,'Phone in Altona North, 2.6 km away','Location Verification · FALSE','ba');toast(w,'Location mismatch · Sam Kelly','App and network disagree','ba')}},
+{t:36,w:'noah',f:w=>{w.hub='no';set(w,'ba','Nearby, but not inside the house.','Noah lives 600 m from Edith, so the network check passes. The hub hasn’t seen his phone since 10:08. Claim held.');ev(w,'Random check: inside 1 km','Location Verification · TRUE','ok');ev(w,'Hub hasn’t seen phone since 10:08','Home hub','ba');toast(w,'Noah Lee is outside, not in','Network passed · hub says no','ba')}},
+{t:44,w:'lina',f:w=>{ev(w,'Couldn’t locate phone during outage. Not counted.','Location Verification · 422','pr')}},
+{t:52,w:'lina',f:w=>{ev(w,'Phone off network 6 min, explained by outage','Loss of Connectivity','pr')}},
+{t:62,w:'tom',f:w=>{w.km=1;set(w,'wa','Hours verified. 38 km claimed, 12.4 km seen.','The hours check out. The travel claim is three times what the network saw, so only the kilometres are held.');ev(w,'Clock-out confirmed at client’s home','Location Verification · TRUE','ok');ev(w,'38 km claimed, network saw 12.4 km','Location Retrieval','wa');toast(w,'Travel claim held · Tom Reid','38 km claimed, 12.4 km seen','wa')}}];
+
+let t=0,run=1,PAGE='overview',DRW=null,lvF='all',ibF='open',ibSel=null,FEED=[],NOT=[],unread=0,calls=0,RES=[],PACKS=[],pkN=1043,HIST=[];
+function reset(){t=0;FEED=[];NOT=[];unread=0;calls=13;RES=[];ibSel=null;HIST=[];$('#toasts').innerHTML='';
+ PACKS=[{id:'EP-1041',w:'Daniel Cho',c:'Ivy Morgan',why:'Left early, two failed checks',sig:5,at:'24 Nov',st:'Sent'},{id:'EP-1042',w:'Kara Singh',c:'Leo Bianchi',why:'Never at the home',sig:4,at:'27 Nov',st:'Sent'}];
+ for(const w of W)Object.assign(w,{st:w.start?'id':'ok',why:w.start?'Shift starts at 10:25.':'Clock-in confirmed at the client’s home.',ai:w.start?'':'All signals agree. The next random check is scheduled.',fix:w.ll,phone:null,moving:0,started:!w.start,done:[],pulse:-9,hub:w.start?'none':'yes',net:w.start?'na':'in',sim:'ok',dec:null,km:0,nchk:w.start?0:1,
+  log:w.start?[]:[{t:-55,x:'Clock-in confirmed at client’s home',s:'Location Verification · TRUE',k:'ok'},{t:-55,x:'Hub sees phone inside the house',s:'Home hub',k:'ok'},{t:-55,x:'Connectivity alerts on for this shift',s:'Loss of Connectivity',k:'ok'}]});
+ for(const e of EVENTS)e.done=0;
+ feed(null,'12 shifts verified at clock-in','Location Verification','ok',-0.1);
+ closeDrw();render()}
+function set(w,st,why,ai){w.st=st;w.why=why;if(ai)w.ai=ai}
+function ev(w,x,s,k){w.log.push({t,x,s,k});if(!/Shift app|agent|Coordinator/.test(s)){calls++;w.nchk++}feed(w,x,s,k)}
+function feed(w,x,s,k,tt){FEED.unshift({t:tt??t,w:w&&w.id,n:w&&w.n,x,s,k});FEED=FEED.slice(0,9)}
+function toast(w,b,s,k,silent){const d=document.createElement('div');d.className='tt';d.innerHTML=`<i class="bar" style="background:${HEX[k]}"></i><div><b>${esc(b)}</b><span>${esc(s)}</span></div>`;if(w)d.onclick=()=>openShift(w.id);$('#toasts').prepend(d);while($('#toasts').children.length>3)$('#toasts').lastChild.remove();setTimeout(()=>d.remove(),5500);
+ if(!silent){NOT.unshift({w:w&&w.id,b,s,k,t});unread++}}
+function tick(){if(!run)return;t+=0.2;if(t>70){t=70;run=0;$('#pp').textContent='▶'}
+ for(const e of EVENTS)if(!e.done&&t>=e.t){e.done=1;e.f(W.find(w=>w.id==e.w))}
+ for(const w of W)for(const c of w.checks)if(!w.done.includes(c)&&t>=c){w.done.push(c);w.pulse=t;if(w.st=='ok'){w.log.push({t:c,x:'Random check: at the client’s home',s:'Location Verification · TRUE',k:'ok'});calls++;w.nchk++;if(Math.random()<.55)feed(w,'Random check passed','Location Verification · TRUE','ok')}}
+ const j=W.find(w=>w.id=='jake');if(j.moving&&t>=7&&t<19){const f=(t-7)/12;j.fix=[j.ll[0]+(144.845-j.ll[0])*f,j.ll[1]+(-37.7865-j.ll[1])*f]}
+ if(Math.round(t*5)%10==0)HIST.push({ok:W.filter(w=>w.st=='ok').length,c:calls});
+ render()}
+
+const sigCol={in:'ok',out:'ba',outage:'pr',na:'id',yes:'ok',no:'ba',off:'pr',none:'id',ok:'ok',swap:'wa'};
+const sig=w=>w.started?`<span class="sig" title="Network · Hub · SIM">${[w.net,w.hub,w.sim].map(v=>`<i style="background:${HEX[sigCol[v]]}"></i>`).join('')}</span>`:'';
+const needs=w=>(w.st=='ba'||w.st=='wa')&&!w.dec;
+const tom=()=>W.find(w=>w.id=='tom');
+const claim$=w=>w.km?26:SHIFT$;
+const heldMoney=()=>W.filter(w=>w.st=='ba'&&w.dec!='ok').length*SHIFT$+(tom().km&&tom().dec!='ok'?26:0);
+const stTxt=w=>w.dec?`<span class="sd c-${w.dec=='ok'?'ok':w.dec=='hold'?'ba':'wa'}">${w.dec=='ok'?'Approved':w.dec=='hold'?'Held':'Asked worker'}</span>`:`<span class="sd c-${w.st}">${LBL[w.st]}</span>`;
+const stTag=w=>w.dec?`<span class="tag t-${w.dec=='ok'?'ok':w.dec=='hold'?'ba':'wa'}">${w.dec=='ok'?'Approved':w.dec=='hold'?'Held':'Asked'}</span>`:`<span class="tag t-${w.st}">${LBL[w.st]}</span>`;
+const spark=(arr,col)=>{if(arr.length<2)arr=[arr[0]||0,arr[0]||0];const mx=Math.max(...arr),mn=Math.min(...arr),r=mx-mn||1,W2=80,H=24;return`<svg class="spark" width="${W2}" height="${H}" viewBox="0 0 ${W2} ${H}"><polyline points="${arr.map((v,i)=>`${(i/(arr.length-1)*W2).toFixed(1)},${(H-2-(v-mn)/r*(H-4)).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/></svg>`};
+
+/* ---------- maps (Leaflet with SVG fallback) ---------- */
+const TB='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',TR='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',ATTR='Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
+const ll=p=>[p[1],p[0]];
+function mkMap(el,opt){if(!HASL){el.innerHTML='<div class="empty" style="padding-top:80px"><b>Map unavailable offline</b>Connect to the internet to load the street map.</div>';return null}
+ const m=L.map(el,Object.assign({zoomControl:true,attributionControl:true,scrollWheelZoom:false},opt));L.tileLayer(TB,{attribution:ATTR,maxNativeZoom:16,maxZoom:18}).addTo(m);L.tileLayer(TR,{maxNativeZoom:16,maxZoom:18,pane:'overlayPane'}).addTo(m);return m}
+const MAPS={};
+function initMaps(){
+ MAPS.lv=mkMap($('#lvMap'),{});if(MAPS.lv){MAPS.lv.setView([-37.803,144.888],13);MAPS.lv.zoomControl.setPosition('topright');MAPS.lv.scrollWheelZoom.enable()}
+ MAPS.ov=mkMap($('#ovMap'),{zoomControl:false,dragging:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false});if(MAPS.ov){MAPS.ov.setView([-37.802,144.89],12);MAPS.ov.on('click',()=>go('live'))}
+ for(const k of['lv','ov']){const m=MAPS[k];if(!m)continue;m._L={hub:{},wk:{},line:{},gps:{},lab:{},out:null,sel:null,selC:null};}}
+function syncMap(k){const m=MAPS[k];if(!m)return;const S=m._L,mini=k=='ov',sel=DRW&&DRW.type=='shift'?DRW.id:(PAGE=='live'?null:null);const selId=k=='lv'?(DRW&&DRW.type=='shift'?DRW.id:null):null;
+ const lina=W.find(w=>w.id=='lina');
+ if(lina.st=='pr'&&!S.out){S.out=L.circle([-37.802,144.9],{radius:1500,color:HEX.pr,weight:1.5,dashArray:'4 5',fillColor:HEX.pr,fillOpacity:.07}).addTo(m);if(!mini)S.out.bindTooltip('Telstra outage · 3011',{permanent:true,direction:'top',className:'',offset:[0,-4]})}
+ if(lina.st!='pr'&&S.out){m.removeLayer(S.out);S.out=null}
+ if(!mini){const want=selId?W.find(w=>w.id==selId):null;const key=want?want.id:null;if(S.selK!==key){if(S.selC)m.removeLayer(S.selC);S.selC=null;S.selK=key;if(want){S.selC=L.circle(ll(want.ll),{radius:1000,color:'#0e1726',weight:1.2,dashArray:'5 5',fill:true,fillOpacity:.03}).addTo(m);}}}
+ for(const w of W){
+  const hk=w.hub;if(!S.hub[w.id]){S.hub[w.id]=L.marker(ll(w.ll),{icon:L.divIcon({className:'',html:'<div class="hub"></div>',iconSize:[12,12]}),interactive:false,keyboard:false}).addTo(m);S.hub[w.id]._k=''}
+  if(S.hub[w.id]._k!==hk){S.hub[w.id]._k=hk;S.hub[w.id].setIcon(L.divIcon({className:'',html:`<div class="hub" style="border-color:${hk=='no'?HEX.ba:hk=='off'?HEX.pr:'#475467'}"></div>`,iconSize:[12,12]}))}
+  if(!w.started){if(S.wk[w.id]){m.removeLayer(S.wk[w.id]);delete S.wk[w.id]}continue}
+  const col=HEX[w.dec=='ok'?'ok':w.st],big=!mini&&(w.st=='ba'||w.st=='wa'||w.id==selId),alarm=w.st=='ba'&&!w.dec,ping=t-w.pulse<1.2;
+  const key=[col,big,alarm,ping,w.id==selId].join();
+  if(!S.wk[w.id]){S.wk[w.id]=L.marker(ll(w.fix),{icon:L.divIcon({className:'',html:'',iconSize:[14,14]}),riseOnHover:true}).addTo(m);S.wk[w.id]._k='';S.wk[w.id].on('click',()=>openShift(w.id))}
+  const mk=S.wk[w.id];mk.setLatLng(ll(w.fix));
+  if(mk._k!==key){mk._k=key;const sz=big?28:14;mk.setIcon(L.divIcon({className:'',html:`<div class="mk${big?' big':''}${alarm?' alarm':''}${ping?' ping':''}" style="background:${col}${w.id==selId?';box-shadow:0 0 0 3px #0e1726':''}">${big?ini(w.n):''}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]}));mk.setZIndexOffset(big?1000:0);
+   if(!mini){if(big){mk.bindTooltip(w.first,{permanent:true,direction:'right',offset:[12,0],className:'mlab'})}else mk.unbindTooltip()}}
+  const far=dist(w.fix,w.ll)>0.3;
+  if(far){if(!S.line[w.id])S.line[w.id]=L.polyline([ll(w.ll),ll(w.fix)],{color:col,weight:2,dashArray:'3 6',interactive:false}).addTo(m);else{S.line[w.id].setLatLngs([ll(w.ll),ll(w.fix)]);S.line[w.id].setStyle({color:col})}}
+  else if(S.line[w.id]){m.removeLayer(S.line[w.id]);delete S.line[w.id]}
+  if(!mini&&w.phone&&(w.st=='ba'||w.id==selId)){if(!S.gps[w.id]){S.gps[w.id]=L.marker(ll(w.phone),{icon:L.divIcon({className:'',html:'<div class="gps"></div>',iconSize:[22,22]}),interactive:false}).addTo(m).bindTooltip('App GPS says here',{permanent:true,direction:'left',offset:[-12,0],className:'mlab'})}}
+  else if(S.gps[w.id]){m.removeLayer(S.gps[w.id]);delete S.gps[w.id]}}}
+function resetMaps(){for(const k in MAPS){const m=MAPS[k];if(!m)continue;const S=m._L;for(const g of['hub','wk','line','gps'])for(const id in S[g]){m.removeLayer(S[g][id]);delete S[g][id]}if(S.out){m.removeLayer(S.out);S.out=null}if(S.selC){m.removeLayer(S.selC);S.selC=null;S.selK=null}}}
+
+/* ---------- render ---------- */
+function render(){
+ $('#clk').textContent=hm(t);
+ const open=W.filter(needs);$('#nInbox').textContent=open.length;$('#nInbox').style.display=open.length?'':'none';
+ $('#nPacks').textContent=PACKS.length;$('#nBell').style.display=unread?'block':'none';
+ ({overview:rOverview,live:rLive,inbox:rInbox,shifts:rShifts,workers:rWorkers,clients:rClients,km:()=>{},packs:rPacks,int:rInt,settings:()=>{}})[PAGE]();
+ if(DRW&&DRW.type=='shift')drawShift(W.find(w=>w.id==DRW.id));
+ if($('#ntf').classList.contains('on'))rNotif()}
+function counts(){const c={ok:0,wa:0,ba:0,pr:0,id:0};W.forEach(w=>c[w.st]++);return c}
+function rOverview(){const c=counts(),open=W.filter(needs).sort((a,b)=>(a.st=='ba'?0:1)-(b.st=='ba'?0:1));const on=W.filter(w=>w.started).length;
+ $('#greetSub').textContent=`${on} of 13 shifts in progress · ${hm(t)} am · Melbourne west`;
+ $('#ovN').textContent=open.length;$('#ovM').textContent='$'+heldMoney();$('#ovCta').textContent=open.length?`Review ${open.length} claim${open.length>1?'s':''}`:'Open review';
+ $('#ovAttn').innerHTML=open.length?open.slice(0,5).map(w=>`<button class="crow" data-w="${w.id}">${av(w)}<span><span class="nm">${esc(w.n)} <span>· ${esc(w.c)}</span></span><div class="why">${esc(w.why)}</div></span><span class="money">$${claim$(w)}</span>${stTag(w)}</button>`).join(''):'<div class="empty"><b>Nothing to review</b>Every claim so far checks out against the network.</div>';
+ const vr=on?Math.round((c.ok+c.pr)/on*100):100;
+ $('#ovStats').innerHTML=[['On shift',on,`${13-on} not started`,spark(HIST.map((_,i)=>Math.min(13,12+(i>15?1:0))),'#3b4658')],['Verified rate',vr+'%',`${c.ok} verified, ${c.pr} protected`,spark(HIST.map(h=>h.ok),HEX.ok)],['Telstra checks today',calls,'Location, network, SIM',spark(HIST.map(h=>h.c),HEX.pr)],['Outages affecting shifts',c.pr,c.pr?'Footscray 3011':'None',spark(HIST.map((_,i)=>i>0?1:0),HEX.pr)]].map(([l,v,d,s])=>`<div class="st4"><div class="l">${l}</div><div class="v"><span>${v}</span>${s}</div><div class="d">${d}</div></div>`).join('');
+ $('#ovFeed').innerHTML=FEED.slice(0,7).map(fr).join('');$('#ovCalls').textContent=`${calls} API calls`;
+ $('#ovApis').innerHTML=[['Location Verification',138],['Location Retrieval',164],['Network Availability',92],['IoT Loss of Connectivity',71],['SIM Swap',58]].map(([n,ms])=>`<div class="api"><span>${n}</span><span class="mono">${ms} ms</span><span class="sd c-ok">OK</span></div>`).join('');
+ syncMap('ov');bindW('#p-overview')}
+const fr=e=>`<div class="fi" ${e.w?`data-w="${e.w}"`:''}><span class="t">${hm(e.t)}</span><i class="b" style="background:${HEX[e.k]}"></i><span>${e.n?`<b style="font-weight:600">${esc(e.n)}</b> · `:''}${esc(e.x)}<br><span class="src">${esc(e.s)}</span></span></div>`;
+function bindW(root){$$(root+' [data-w]').forEach(el=>el.onclick=()=>openShift(el.dataset.w))}
+function rLive(){const c=counts();
+ $('#lvK').innerHTML=[['On shift',W.filter(w=>w.started).length],['Verified',c.ok],['Protected',c.pr],['Review',c.wa],['Hold',c.ba]].map(([l,v])=>`<div>${l}<b>${v}</b></div>`).join('');
+ const ord={ba:0,wa:1,pr:2,ok:3,id:4};const L2=[...W].filter(w=>lvF=='all'||needs(w)).sort((a,b)=>(needs(b)-needs(a))||ord[a.st]-ord[b.st]);
+ $('#nAll').textContent=W.length;$('#nAct').textContent=W.filter(needs).length;$('#lvCnt').textContent=hm(t)+' am';
+ const selId=DRW&&DRW.type=='shift'?DRW.id:null;
+ $('#lvList').innerHTML=L2.length?L2.map(w=>`<button class="wr${w.id==selId?' sel':''}" data-w="${w.id}">${av(w)}<span><span class="nm">${esc(w.n)}</span><div class="sub">${sig(w)}<span>${esc(w.c)} · ${esc(w.sub)}</span></div></span>${stTxt(w)}</button>`).join(''):'<div class="empty"><b>All clear</b>No shift needs action right now.</div>';
+ syncMap('lv');bindW('#lvList')}
+
+/* ---------- detail (shared by drawer and inbox) ---------- */
+function detailHTML(w){
+ const NV={in:['In the area','ok'],out:[`${dist(w.fix,w.ll).toFixed(1)} km away`,'ba'],outage:['Outage, not counted','pr'],na:['Waiting','id']}[w.net];
+ const HB={yes:['Phone inside','ok'],no:['Phone not seen','ba'],off:['Offline, outage','pr'],none:['Waiting','id']}[w.hub];
+ const SM={ok:['Same handset','ok'],swap:['Swapped today','wa']}[w.sim];const OT=w.net=='outage'?['Fault in 3011','pr']:['None nearby','ok'];
+ const cell=(k,[v,c])=>`<div><div class="k">${k}</div><div class="v c-${c}">${v}</div></div>`;
+ const json=JSON.stringify({request:{device:{phoneNumber:w.num.replace(/ /g,'')},area:{areaType:'CIRCLE',center:{latitude:w.ll[1],longitude:w.ll[0]},radius:1000}},response:{verificationResult:w.net=='out'?'FALSE':w.net=='outage'?'UNKNOWN':'TRUE',lastLocationTime:`2026-11-30T${hm(t).padStart(5,'0')}:00+11:00`}},null,2);
+ const k=w.dec?(w.dec=='ok'?'ok':w.dec=='hold'?'ba':'wa'):w.st;
+ const dec=w.dec?`<div class="done"><span class="sd c-${k}"></span>${w.dec=='ok'?'Approved and sent to ShiftCare for payment':w.dec=='hold'?'Held. Evidence pack created for the NDIA':'Worker asked to explain'} · <span class="mono">${hm(w.decT)}</span></div>`:'';
+ return `<div class="dhd">${av(w,1)}<div><h2>${esc(w.n)}</h2><div class="s">${esc(w.c)} · ${esc(w.sub)} · ${w.sh} · <span class="mono">${w.num}</span></div></div></div>
+ <div class="verdict" style="border-left-color:${HEX[k]}"><div><b class="c-${w.st}">${LBL[w.st]}</b><span>${esc(w.why)}</span></div></div>
+ ${w.started?`<div class="sgrid">${cell('Telstra network',NV)}${cell('Home hub',HB)}${cell('SIM',SM)}${cell('Outages',OT)}</div>`:''}
+ ${w.ai?`<div class="agent"><span class="ic"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z"/></svg></span><div><b>CareProof agent</b>${esc(w.ai)}</div></div>`:''}
+ ${w.started&&(w.st=='ba'||w.st=='wa')?(dec||`<div class="acts"><button class="btn d" data-a="hold">Hold claim</button><button class="btn" data-a="ask">Ask worker</button><button class="btn g" data-a="ok">Approve and pay</button></div>`):dec}
+ <h4>Timeline</h4><div class="tl">${w.log.length?[...w.log].reverse().map(e=>`<div class="ev"><span class="t">${e.t<0?w.sh.split('–')[0]:hm(e.t)}</span><i class="d" style="color:${HEX[e.k]}"></i><span>${esc(e.x)}<br><span class="src">${esc(e.s)}</span></span></div>`).join(''):'<span style="color:var(--mu)">Shift hasn’t started.</span>'}</div>
+ <h4>Shift</h4><div class="kv"><span>Client</span><b>${esc(w.c)}, ${esc(w.sub)}</b><span>Home hub</span><b class="mono">${w.hubId}</b><span>Network checks</span><b>${w.nchk}</b><span>Claim</span><b class="mono">$${SHIFT$}.00${w.km?' + $38.00 travel':''}</b></div>
+ ${w.started?`<h4>Simulate</h4><div class="simr"><button data-s="away">Drive away</button><button data-s="fake">Fake GPS</button><button data-s="near">Sit outside</button><button data-s="off">Phone off</button></div><details><summary>Telstra API response</summary><pre>${esc(json)}</pre></details>`:''}`}
+function bindDetail(root,w){$$(root+' [data-a]').forEach(b=>b.onclick=()=>decide(w,b.dataset.a));$$(root+' [data-s]').forEach(b=>b.onclick=()=>simulate(w,b.dataset.s))}
+
+function rInbox(){const open=W.filter(needs).sort((a,b)=>(a.st=='ba'?0:1)-(b.st=='ba'?0:1));
+ $('#ibOpenN').textContent=open.length;$('#ibDoneN').textContent=RES.length;$('#ibMoney').textContent='$'+heldMoney()+' held';
+ if(ibF=='open'){if(!ibSel||!open.find(w=>w.id==ibSel))ibSel=open[0]?.id||null;
+  $('#ibList').innerHTML=open.length?open.map(w=>`<button class="ir${w.id==ibSel?' sel':''}" data-i="${w.id}"><i class="bar" style="background:${HEX[w.st]}"></i>${av(w)}<span><span class="nm">${esc(w.n)}</span><div class="why">${esc(w.why)}</div></span><span style="text-align:right"><span class="money">$${claim$(w)}</span><br>${stTag(w)}</span></button>`).join(''):'<div class="empty"><b>Inbox zero</b>Every claim checks out.</div>';
+  const w=ibSel&&W.find(x=>x.id==ibSel);$('#ibDet').innerHTML=w?`<div class="wrap">${detailHTML(w)}</div>`:`<div class="empty" style="padding-top:120px"><b>No open claims</b>Decisions you make show up under Resolved.</div>`;if(w)bindDetail('#ibDet',w)}
+ else{$('#ibList').innerHTML=RES.length?RES.map(r=>{const w=W.find(x=>x.id==r.w);return`<button class="ir" data-i="${w.id}"><i class="bar" style="background:${HEX[r.a=='ok'?'ok':r.a=='hold'?'ba':'wa']}"></i>${av(w)}<span><span class="nm">${esc(w.n)}</span><div class="why">${r.a=='ok'?'Approved, sent for payment':r.a=='hold'?'Held · '+r.pk:'Worker asked to explain'}</div></span><span class="mono" style="color:var(--mu)">${hm(r.t)}</span></button>`}).join(''):'<div class="empty"><b>Nothing resolved yet</b>Approve or hold a claim and it lands here.</div>';
+  const w=ibSel&&W.find(x=>x.id==ibSel);$('#ibDet').innerHTML=w&&RES.find(r=>r.w==w.id)?`<div class="wrap">${detailHTML(w)}</div>`:'<div class="empty" style="padding-top:120px"><b>Select a decision</b>to see its evidence.</div>';if(w)bindDetail('#ibDet',w)}
+ $$('#ibList [data-i]').forEach(b=>b.onclick=()=>{ibSel=b.dataset.i;rInbox()})}
+
+function rShifts(){const q=$('#shQ').value.toLowerCase(),f=$('#shF').value;const L2=W.filter(w=>(f=='all'||w.st==f)&&(w.n+w.c+w.sub).toLowerCase().includes(q));
+ $('#shN').textContent=`${L2.length} of ${W.length}`;
+ $('#shRows').innerHTML=L2.map(w=>`<tr data-w="${w.id}"><td><div class="who">${av(w)}<span class="nm">${esc(w.n)}</span></div></td><td>${esc(w.c)}</td><td style="color:var(--mu)">${esc(w.sub)}</td><td class="mono">${w.sh}</td><td class="r mono">${w.nchk}</td><td>${sig(w)||'<span style="color:var(--mu2)">–</span>'}</td><td class="r mono">$${SHIFT$}.00${w.km?'<span style="color:var(--mu)"> +38</span>':''}</td><td>${stTxt(w)}</td></tr>`).join('')||'<tr><td colspan="8"><div class="empty"><b>No shifts match</b>Try a different name or status.</div></td></tr>';bindW('#shRows')}
+function rWorkers(){const q=$('#wkQ').value.toLowerCase();const L2=W.filter(w=>w.n.toLowerCase().includes(q));$('#wkN').textContent=`${L2.length} workers`;
+ $('#wkRows').innerHTML=L2.map(w=>`<tr data-w="${w.id}"><td><div class="who">${av(w)}<span class="nm">${esc(w.n)}</span></div></td><td class="mono">${w.num}</td><td><span class="sd c-ok">Signed ${w.con}</span></td><td class="r mono">${w.wk}</td><td><div class="meter"><span class="bar"><i style="width:${w.rate}%;background:${w.rate<90?HEX.ba:w.rate<97?HEX.wa:HEX.ok}"></i></span><span class="mono">${w.rate}%</span></div></td><td>${stTxt(w)}</td></tr>`).join('');bindW('#wkRows')}
+function rClients(){const q=$('#clQ').value.toLowerCase();const L2=W.filter(w=>(w.c+w.sub).toLowerCase().includes(q));$('#clN').textContent=`${L2.length} with a shift today`;
+ const off=W.filter(w=>w.hub=='off').length;
+ $('#hubStats').innerHTML=[['Hubs online',(498-off-2)+' / 498','Telstra IoT SIM'],['Offline, outage',off,off?'Footscray 3011':'None'],['Unplugged alerts','0','Loss of Connectivity'],['Phones not seen',W.filter(w=>w.hub=='no').length,'During a shift']].map(([l,v,d])=>`<div class="st4"><div class="l">${l}</div><div class="v"><span>${v}</span></div><div class="d">${d}</div></div>`).join('');
+ const HS={yes:['ok','Online'],no:['ok','Online'],off:['pr','Offline, outage'],none:['ok','Online']},PS={yes:['ok','Inside'],no:['ba','Not seen'],off:['id','Unknown'],none:['id','No shift yet']};
+ $('#clRows').innerHTML=L2.map(w=>`<tr data-w="${w.id}"><td class="nm">${esc(w.c)}</td><td style="color:var(--mu)">${esc(w.sub)}</td><td class="mono">${w.hubId}</td><td><span class="sd c-${HS[w.hub][0]}">${HS[w.hub][1]}</span></td><td><span class="sd c-${PS[w.hub][0]}">${PS[w.hub][1]}</span></td><td>${esc(w.n)}</td></tr>`).join('');bindW('#clRows')}
+const KMD=[['Tom Reid',5,200,48],['Priya Nair',5,68,66],['Jake Turner',4,52,49],['Ella Wright',5,31,30],['Ravi Patel',5,64,61],['Mia Duong',4,47,45],['Ben Okafor',5,58,57],['Zoe Hart',4,39,38]];
+function rKm(){const kc=KMD.reduce((a,r)=>a+r[2],0),ks=KMD.reduce((a,r)=>a+r[3],0),bad=KMD.filter(r=>r[3]/r[2]<.7),kh=bad.reduce((a,r)=>a+r[2]-r[3],0);
+ $('#kmStats').innerHTML=[['Claimed',kc+' km','8 workers, 37 trips'],['Network saw',ks+' km','Location Retrieval'],['Held before payment','$'+kh,'About $1 per km'],['Claims flagged',bad.length,'Below 70% match']].map(([l,v,d])=>`<div class="st4"><div class="l">${l}</div><div class="v"><span>${v}</span></div><div class="d">${d}</div></div>`).join('');
+ $('#kmRows').innerHTML=KMD.map((r,i)=>{const p=Math.round(r[3]/r[2]*100),b=p<70;const w={n:r[0],started:0};return`<tr data-k="${i}"><td><div class="who">${av(w)}<span class="nm">${r[0]}</span></div></td><td class="r mono">${r[1]}</td><td class="r mono">${r[2]} km</td><td class="r mono">${r[3]} km</td><td><div class="meter"><span class="bar"><i style="width:${p}%;background:${b?HEX.ba:HEX.ok}"></i></span><span class="mono">${p}%</span></div></td><td class="r mono" style="color:${b?HEX.ba:'var(--mu2)'};font-weight:${b?600:400}">${b?'$'+(r[2]-r[3]):'–'}</td><td><span class="sd c-${b?'ba':'ok'}">${b?'Held':'Approved'}</span></td></tr>`}).join('');
+ $$('#kmRows tr').forEach(tr=>tr.onclick=()=>openKm(+tr.dataset.k))}
+function rPacks(){$('#pkRows').innerHTML=PACKS.map((p,i)=>`<tr data-p="${i}"><td class="mono" style="font-weight:500">${p.id}</td><td class="nm">${esc(p.w)}</td><td>${esc(p.c)}</td><td style="color:var(--t2);max-width:280px;overflow:hidden;text-overflow:ellipsis">${esc(p.why)}</td><td class="r mono">${p.sig}</td><td class="mono" style="color:var(--mu)">${p.at}</td><td><span class="sd c-${p.st=='Sent'?'ok':'wa'}">${p.st=='Sent'?'Sent to NDIA':'Ready to send'}</span></td></tr>`).join('');
+ $$('#pkRows tr').forEach(tr=>tr.onclick=()=>openPack(+tr.dataset.p))}
+let INT={};
+function rInt(){const card=(k,icon,bg,fg,name,sub,rows,extra='')=>`<div class="card"><div class="chd"><div style="display:flex;gap:11px;align-items:center"><span class="ico" style="background:${bg};color:${fg}">${icon}</span><div><h3>${name}</h3><div class="x">${sub}</div></div></div><span class="sd c-ok">Connected</span></div><div style="padding:14px 16px"><div class="kv" style="margin-bottom:0;grid-template-columns:130px 1fr">${rows.map(([a,b])=>`<span>${a}</span><b style="font-weight:500">${b}</b>`).join('')}</div>${extra}<div style="display:flex;gap:10px;margin-top:14px;align-items:center"><button class="btn" data-test="${k}">${INT[k]=='busy'?'Testing…':'Test connection'}</button>${INT[k]&&INT[k]!='busy'?`<span class="sd c-ok">${INT[k]}</span>`:''}</div></div></div>`;
+ $('#intCards').innerHTML=card('sc','SC','#e8eefc','#2849a8','ShiftCare','Rostering and timesheets',[['Webhooks','shift.started, shift.ended'],['Writes back','Verified badge, claim hold'],['Last event',hm(Math.max(0,t-1))+' am'],['API','ShiftCare V3']])+
+ card('tel','T','#0b1424','#5eead4','Telstra network APIs','TDev sandbox',[['Calls today',calls],['Keys held by','CareProof only'],['Consent','Signed, paid shifts only']],`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">${['Location Verification','Location Retrieval','Network Availability','IoT Loss of Connectivity','SIM Swap'].map(x=>`<span class="tag t-id">${x}</span>`).join('')}</div>`)+
+ card('hub','IoT','#e3f5ee','#11714f','Home hubs','Telstra IoT SIM in every home',[['Online',(498-W.filter(w=>w.hub=='off').length-2)+' of 498'],['Plan','Telstra IoT 5 MB'],['Tamper alerts','Loss of Connectivity'],['Range','About 10 m, Bluetooth']])+
+ card('ndia','N','#f1e9fb','#5b3aa6','NDIA Integrity Portal','Evidence before payment',[['Packs sent',PACKS.filter(p=>p.st=='Sent').length],['Ready to send',PACKS.filter(p=>p.st!='Sent').length],['Format','PDF and JSON']]);
+ $$('[data-test]').forEach(b=>b.onclick=()=>{const k=b.dataset.test;INT[k]='busy';rInt();setTimeout(()=>{INT[k]=`OK · ${80+Math.round(Math.random()*120)} ms`;rInt()},700)})}
+function rSettings(){const rows=[['freq','Random checks per shift','Unannounced network checks during each shift','sel'],['hold','Hold after two failed checks','One failure triggers a re-check; two hold the claim','sw'],['outage','Protect workers during outages','Missed checks don’t count when Telstra reports a fault nearby','sw'],['family','Ask family to confirm on SIM swap','One-tap confirmation to the client’s contact','sw'],['daily','Daily summary email','6 pm summary of holds and approvals','sw']];
+ $('#setList').innerHTML=rows.map(([k,b,s,ty])=>`<div class="set"><div><b>${b}</b><span>${s}</span></div>${ty=='sel'?`<select data-k="${k}" style="border:1px solid var(--ln);border-radius:7px;padding:5px 8px;background:#fff">${['2','3','4','5'].map(v=>`<option ${SET[k]==v?'selected':''}>${v}</option>`).join('')}</select>`:`<button class="sw ${SET[k]?'on':''}" data-k="${k}" role="switch" aria-checked="${SET[k]}" aria-label="${b}"></button>`}</div>`).join('');
+ $$('#setList .sw').forEach(b=>b.onclick=()=>{SET[b.dataset.k]=!SET[b.dataset.k];rSettings();toast(null,'Rule updated',b.getAttribute('aria-label'),'ok',true)});
+ $$('#setList select').forEach(s=>s.onchange=()=>{SET[s.dataset.k]=s.value;toast(null,'Rule updated',`${s.value} random checks per shift`,'ok',true)})}
+
+/* ---------- drawer ---------- */
+let kmMap=null;
+function openDrw(){$('#drw').classList.add('on');$('#scrim').classList.add('on')}
+function closeDrw(){DRW=null;$('#drw').classList.remove('on');$('#scrim').classList.remove('on');if(kmMap){kmMap.remove();kmMap=null}if(PAGE=='live')rLive()}
+function openShift(id){DRW={type:'shift',id};drawShift(W.find(w=>w.id==id));openDrw();if(PAGE=='live'){rLive();const w=W.find(x=>x.id==id);if(MAPS.lv&&w.started)MAPS.lv.panTo(ll(w.fix),{animate:true})}}
+function drawShift(w){$('#dCrumb').textContent='Shift · '+w.sh;const b=$('#dBody'),st=b.scrollTop;b.innerHTML=detailHTML(w);b.scrollTop=st;bindDetail('#dBody',w)}
+function openKm(i){if(kmMap){kmMap.remove();kmMap=null}const r=KMD[i],bad=r[3]/r[2]<.7;DRW={type:'km'};$('#dCrumb').textContent='Travel · week of 24 Nov';
+ const home=[144.833,-37.7885],cl=[144.927,-37.7935],hp=[144.888,-37.774];const C=[home,cl,[144.86,-37.80],[144.80,-37.805],[144.80,-37.83],[144.85,-37.832],cl,home],V=[home,[144.86,-37.793],[144.888,-37.7965],[144.905,-37.80],cl,[144.905,-37.80],[144.888,-37.786],hp,[144.888,-37.786],[144.86,-37.793],home];
+ const w={n:r[0],started:0};
+ $('#dBody').innerHTML=`<div class="dhd">${av(w,1)}<div><h2>${r[0]}</h2><div class="s">${r[1]} trips between client homes</div></div></div>
+ <div class="verdict" style="border-left-color:${bad?HEX.ba:HEX.ok}"><div><b class="c-${bad?'ba':'ok'}">${bad?'$'+(r[2]-r[3])+' held':'Approved'}</b><span>${bad?`Claimed ${r[2]} km. The network saw ${r[3]} km.`:`Claimed ${r[2]} km, network saw ${r[3]} km. Within tolerance.`}</span></div></div>
+ <div class="kmmap" id="kmMap"></div>
+ <div class="legend" style="position:static;box-shadow:none;margin-bottom:14px;display:inline-flex">${bad?'<span><i style="background:'+HEX.ba+'"></i>Claimed route</span>':''}<span><i style="background:${HEX.pr}"></i>Seen by the network</span></div>
+ <h4>Detail</h4><div class="kv"><span>Claimed</span><b class="mono">${r[2]} km</b><span>Network saw</span><b class="mono">${r[3]} km</b><span>Rate</span><b>About $1 per km</b><span>Source</span><b>Location Retrieval, every 5 min</b></div>
+ ${bad?`<div class="agent"><span class="ic"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7z"/></svg></span><div><b>CareProof agent</b>Several claimed trips west of Altona never appear on the network. Hours are approved; only the extra kilometres are held.</div></div>`:''}`;
+ openDrw();
+ setTimeout(()=>{const m=mkMap($('#kmMap'),{zoomControl:false});if(!m)return;kmMap=m;const g=[];if(bad)g.push(L.polyline(C.map(ll),{color:HEX.ba,weight:4,dashArray:'10 8'}).addTo(m));g.push(L.polyline(V.map(ll),{color:HEX.pr,weight:5}).addTo(m));m.fitBounds(L.featureGroup(g).getBounds(),{padding:[20,20]})},230)}
+function openPack(i){const p=PACKS[i];DRW={type:'pack'};$('#dCrumb').textContent='Evidence pack';const w=W.find(x=>x.n==p.w);const items=w?w.log:[{t:-55,x:'Clock-in from app',s:'Shift app GPS',k:'id'},{t:5,x:'Random check: phone 3 km away',s:'Location Verification · FALSE',k:'ba'},{t:10,x:'Second check failed',s:'Location Verification · FALSE',k:'ba'},{t:10,x:'Hub never saw the phone',s:'Home hub',k:'ba'}];
+ $('#dBody').innerHTML=`<div class="dhd"><span class="ico" style="background:var(--aib);color:var(--ai)">EP</span><div><h2 class="mono" style="font-size:17px">${p.id}</h2><div class="s">${esc(p.w)} · ${esc(p.c)} · ${p.at}</div></div></div>
+ <div class="verdict" style="border-left-color:${p.st=='Sent'?HEX.ok:HEX.wa}"><div><b class="c-${p.st=='Sent'?'ok':'wa'}">${p.st=='Sent'?'Sent to NDIA':'Ready to send'}</b><span>${esc(p.why)}</span></div></div>
+ <h4>Summary</h4><div class="kv"><span>Signals attached</span><b>${p.sig}</b><span>Decided by</span><b>Care coordinator</b><span>Format</span><b>PDF and JSON</b></div>
+ <h4>Evidence</h4><div class="tl">${items.map(e=>`<div class="ev"><span class="t">${e.t<0?'start':hm(e.t)}</span><i class="d" style="color:${HEX[e.k]}"></i><span>${esc(e.x)}<br><span class="src">${esc(e.s)}</span></span></div>`).join('')}</div>
+ <div class="acts"><button class="btn" id="pkDl">Download JSON</button>${p.st=='Sent'?'':'<button class="btn p" id="pkSend">Send to NDIA portal</button>'}</div>`;
+ $('#pkDl').onclick=()=>{const b=new Blob([JSON.stringify({pack:p.id,worker:p.w,client:p.c,reason:p.why,evidence:items.map(e=>({time:e.t<0?'start':hm(e.t),event:e.x,source:e.s}))},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=p.id+'.json';a.click()};
+ const s=$('#pkSend');if(s)s.onclick=()=>{p.st='Sent';rPacks();openPack(i);toast(null,`${p.id} sent`,'Delivered to the NDIA Integrity Portal','ok',true)};openDrw()}
+
+function decide(w,a){w.dec=a;w.decT=t;const msg={ok:'Approved by coordinator',ask:'Worker asked to explain',hold:'Held by coordinator'}[a];let pk='';
+ if(a=='hold'){pk='EP-'+(pkN++);PACKS.unshift({id:pk,w:w.n,c:w.c,why:w.why,sig:w.nchk,at:'Today '+hm(t),st:'Ready'});toast(w,`Claim held · ${w.n}`,`Evidence pack ${pk} created`,'ba',true)}
+ if(a=='ok')toast(w,`Approved · ${w.n}`,'Sent to ShiftCare for payment','ok',true);
+ if(a=='ask')toast(w,`Message sent · ${w.n}`,'Asked to explain the failed check','wa',true);
+ w.log.push({t,x:msg+(pk?' · '+pk:''),s:'Coordinator',k:a=='ok'?'ok':a=='hold'?'ba':'wa'});feed(w,msg,'Coordinator',a=='ok'?'ok':a=='hold'?'ba':'wa');
+ RES.unshift({w:w.id,a,t,pk});if(PAGE=='inbox'&&ibF=='open')ibSel=null;render()}
+function simulate(w,s){if(!w.started)return;w.dec=null;
+ if(s=='away'){w.hub='no';w.net='out';w.fix=[w.ll[0]-0.02,w.ll[1]+0.008];set(w,'ba','Phone 2 km from the client during the shift.','A random check failed and the hub lost the phone. The worker appears to have left. Claim held.');ev(w,'Random check: phone 2 km away','Location Verification · FALSE','ba');toast(w,`${w.n} left the client`,'Claim held','ba')}
+ if(s=='fake'){w.hub='no';w.net='out';w.phone=w.ll;w.fix=[w.ll[0]-0.025,w.ll[1]-0.01];set(w,'ba','App GPS says the home. Network disagrees.','The phone reports the client’s address, but the SIM is 2.5 km away. A fake GPS app is likely.');ev(w,'App GPS at home, network 2.5 km away','Location Verification · FALSE','ba');toast(w,`Location mismatch · ${w.n}`,'Fake GPS suspected','ba')}
+ if(s=='near'){w.hub='no';w.net='in';w.fix=w.ll;set(w,'ba','Nearby, but not inside the house.','The network check passes within 1 km, but the hub can’t see the phone. The worker is nearby, not with the client.');ev(w,'Inside 1 km, but hub can’t see the phone','Location Verification · TRUE + Home hub','ba');toast(w,`${w.n} is outside, not in`,'Claim held','ba')}
+ if(s=='off'){if(w.net=='outage')ev(w,'Phone off network, explained by outage','Loss of Connectivity','pr');else{set(w,'wa','Phone dropped off the network. No outage nearby.','No Telstra fault in the area explains the drop. Ask the worker before deciding.');ev(w,'Phone left the network, no outage nearby','Loss of Connectivity','wa')}}
+ render()}
+
+function rNotif(){$('#ntf').innerHTML=`<div class="h"><span>Notifications</span><button class="lnk" id="nRead">Mark all read</button></div>${NOT.length?NOT.slice(0,8).map(n=>`<div class="it" ${n.w?`data-w="${n.w}"`:''}><i class="bar" style="background:${HEX[n.k]}"></i><div><b style="font-weight:600">${esc(n.b)}</b><span>${esc(n.s)}</span></div><span class="mono" style="color:var(--mu2);font-size:12px">${hm(n.t)}</span></div>`).join(''):'<div class="empty"><b>You’re all caught up</b>Alerts about held claims appear here.</div>'}`;
+ $('#nRead').onclick=e=>{e.stopPropagation();unread=0;render()};$$('#ntf [data-w]').forEach(el=>el.onclick=()=>{$('#ntf').classList.remove('on');openShift(el.dataset.w)})}
+
+const TITLES={overview:'Home',live:'Live map',inbox:'Review',shifts:'Shifts',workers:'Workers',clients:'Clients and hubs',km:'Travel',packs:'Evidence packs',int:'Integrations',settings:'Verification rules'};
+function go(p){PAGE=p;$$('.ni').forEach(b=>b.classList.toggle('on',b.dataset.p==p));$$('.pg').forEach(s=>s.classList.toggle('on',s.id=='p-'+p));$('#pgTitle').textContent=TITLES[p];$('#sb').classList.remove('on');
+ if(p=='km')rKm();if(p=='settings')rSettings();render();$('#content').scrollTop=0;setTimeout(()=>{for(const k in MAPS)MAPS[k]&&MAPS[k].invalidateSize()},30)}
+$$('.ni').forEach(b=>b.onclick=()=>go(b.dataset.p));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);
+ if(!e.target.closest('#bell')&&!e.target.closest('#ntf'))$('#ntf').classList.remove('on');if(!e.target.closest('.srch'))$('#qdd').classList.remove('on')});
+$$('#lvSeg button').forEach(b=>b.onclick=()=>{lvF=b.dataset.f;$$('#lvSeg button').forEach(x=>x.classList.toggle('on',x==b));rLive()});
+$$('#ibSeg button').forEach(b=>b.onclick=()=>{ibF=b.dataset.f;ibSel=ibF=='done'&&RES[0]?RES[0].w:null;$$('#ibSeg button').forEach(x=>x.classList.toggle('on',x==b));rInbox()});
+$('#scrim').onclick=closeDrw;$('#dx').onclick=closeDrw;
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeDrw();if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()=='k'){e.preventDefault();$('#q').focus()}});
+$('#bell').onclick=()=>{$('#ntf').classList.toggle('on');rNotif()};
+$('#menu').onclick=()=>$('#sb').classList.toggle('on');
+$('#pp').onclick=()=>{if(t>=70){resetMaps();reset();run=1}else run=!run;$('#pp').textContent=run?'❚❚':'▶'};
+$('#rs').onclick=()=>{resetMaps();reset();run=1;$('#pp').textContent='❚❚'};
+['#shQ','#shF'].forEach(s=>$(s).addEventListener('input',rShifts));$('#wkQ').addEventListener('input',rWorkers);$('#clQ').addEventListener('input',rClients);
+$('#q').addEventListener('input',()=>{const q=$('#q').value.trim().toLowerCase();if(!q){$('#qdd').classList.remove('on');return}
+ const r=W.filter(w=>(w.n+' '+w.c+' '+w.sub).toLowerCase().includes(q)).slice(0,6);
+ $('#qdd').innerHTML=r.length?r.map((w,i)=>`<button data-w="${w.id}" class="${i?'':'hl'}">${av(w)}<span><span class="nm">${esc(w.n)}</span><br><span style="font-size:12px;color:var(--mu)">${esc(w.c)} · ${esc(w.sub)}</span></span><span style="margin-left:auto">${stTxt(w)}</span></button>`).join(''):'<div class="empty" style="padding:16px">No matches</div>';
+ $('#qdd').classList.add('on');$$('#qdd [data-w]').forEach(b=>b.onclick=()=>{$('#qdd').classList.remove('on');$('#q').value='';openShift(b.dataset.w)})});
+$('#q').addEventListener('keydown',e=>{if(e.key=='Enter'){const b=$('#qdd button');if(b)b.click()}});
+$('#expShifts').onclick=()=>{const rows=[['Worker','Client','Suburb','Rostered','Checks','Status']].concat(W.map(w=>[w.n,w.c,w.sub,w.sh,w.nchk,w.dec?w.dec:LBL[w.st]]));const b=new Blob([rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='careproof-shifts-30-nov.csv';a.click();toast(null,'Export ready','careproof-shifts-30-nov.csv','ok',true)};
+const hr=new Date().getHours();$('#greet').textContent=`Good ${hr<12?'morning':hr<17?'afternoon':'evening'}, Sumeet`;
+
+initMaps();reset();
+if(location.search.includes('manual')){window.__tick=tick;window.__open=openShift;window.__go=go}else setInterval(tick,100);
+}
+</script>
+<script src="report.js"></script>
+</body>
+</html>
